@@ -118,7 +118,8 @@ namespace DarkUI.Controls
             // text + selection correctly; BackColor/ForeColor follow the theme.
             _tree.DrawMode = TreeViewDrawMode.Normal;
             _tree.Font = new Font("Segoe UI", 10F);
-            _tree.ItemHeight = 24;
+            // Fixed 24px rows clip once the point-sized font outgrows them on high-DPI displays.
+            _tree.ItemHeight = Math.Max(24, _tree.Font.Height + 6);
             _tree.ShowPlusMinus = true;
 
             _tree.AfterSelect += (s, e) => AfterSelect?.Invoke(this, e);
