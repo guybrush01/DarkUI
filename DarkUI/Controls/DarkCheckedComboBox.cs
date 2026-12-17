@@ -138,7 +138,8 @@ namespace DarkUI.Controls
             SetStyle(ControlStyles.SupportsTransparentBackColor, true);
 
             DrawMode = DrawMode.OwnerDrawFixed;
-            ItemHeight = 18;
+            // Fixed rows clip the text once the font outgrows 18px on high-DPI displays.
+            ItemHeight = Math.Max(18, Font.Height + 3);
             FlatStyle = FlatStyle.Flat;
             DropDownStyle = ComboBoxStyle.DropDownList;
 
@@ -153,6 +154,12 @@ namespace DarkUI.Controls
         public DarkCheckedComboBox(IContainer container) : this()
         {
             container.Add(this);
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            ItemHeight = Math.Max(18, Font.Height + 3);
         }
 
         protected override void OnHandleCreated(EventArgs e)

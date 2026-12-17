@@ -214,19 +214,26 @@ namespace DarkUI.Controls
 
             // Indeterminate marquee: a fixed-width segment travels across
             // the bar while Value remains unchanged.
+            // LinearGradientBrush rejects a zero width or height, so a bar collapsed by its
+            // layout (inner height below the 2px border inset) must clamp instead of throwing.
+            int innerHeight = Math.Max(1, rect.Height - 4);
+
             if (_marquee)
             {
                 float segWidth = SegmentWidth();
-                var segRect = new Rectangle((int)_marqueePosition, rect.Top + 2, (int)segWidth, rect.Height - 4);
-                using (var grad = new LinearGradientBrush(segRect, Colors.BlueHighlight, Colors.BlueSelection, LinearGradientMode.Vertical))
-                    g.FillRectangle(grad, segRect);
-                using (var gloss = new Pen(Color.FromArgb(70, 255, 255, 255)))
-                    g.DrawLine(gloss, segRect.Left, segRect.Top, segRect.Right - 1, segRect.Top);
+                var segRect = new Rectangle((int)_marqueePosition, rect.Top + 2, (int)segWidth, innerHeight);
+                if (segRect.Width > 0)
+                {
+                    using (var grad = new LinearGradientBrush(segRect, Colors.BlueHighlight, Colors.BlueSelection, LinearGradientMode.Vertical))
+                        g.FillRectangle(grad, segRect);
+                    using (var gloss = new Pen(Color.FromArgb(70, 255, 255, 255)))
+                        g.DrawLine(gloss, segRect.Left, segRect.Top, segRect.Right - 1, segRect.Top);
+                }
             }
             else
             {
                 float percentage = DisplayedProgress();
-                var fillRect = new Rectangle(rect.Left + 2, rect.Top + 2, (int)((rect.Width - 4) * percentage), rect.Height - 4);
+                var fillRect = new Rectangle(rect.Left + 2, rect.Top + 2, (int)((rect.Width - 4) * percentage), innerHeight);
                 if (fillRect.Width > 0)
                 {
                     using (var grad = new LinearGradientBrush(fillRect, Colors.BlueHighlight, Colors.BlueSelection, LinearGradientMode.Vertical))

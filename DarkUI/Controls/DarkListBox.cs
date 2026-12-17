@@ -16,9 +16,16 @@ namespace DarkUI.Controls
             Padding = new Padding(2, 2, 2, 2);
             BorderStyle = BorderStyle.FixedSingle;
             DrawMode = DrawMode.OwnerDrawFixed;
-            ItemHeight = 18;
+            // Fixed rows clip the text once the font outgrows 18px on high-DPI displays.
+            ItemHeight = Math.Max(18, Font.Height + 3);
 
             ThemeManager.ThemeChanged += OnThemeChanged;
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            ItemHeight = Math.Max(18, Font.Height + 3);
         }
 
         public DarkListBox(IContainer container) : this()
